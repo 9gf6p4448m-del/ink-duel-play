@@ -20,16 +20,18 @@
       href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-DVYwTeyg.js"></script>
+    <script type="module" crossorigin src="./assets/index-xuPNXy-N.js"></script>
     <link rel="modulepreload" crossorigin href="./assets/engine-CoEN9cBN.js">
-    <link rel="modulepreload" crossorigin href="./assets/three-D1a51SqM.js">
-    <link rel="stylesheet" crossorigin href="./assets/index-D7H5VrvW.css">
+    <link rel="modulepreload" crossorigin href="./assets/three-BVGh8Ern.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-BLWIegGC.css">
   <link rel="manifest" href="./manifest.webmanifest"></head>
   <body>
     <div id="app">
       <div class="stage-shell">
         <canvas id="arena-canvas-3d"></canvas>
         <canvas id="arena-canvas"></canvas>
+        <div class="theme-transition-veil" id="theme-transition-veil"></div>
+        <div class="theme-toast hidden" id="theme-toast"></div>
 
         <!-- PWA New Version Update Banner -->
         <div class="pwa-update-banner hidden" id="pwa-update-banner">
@@ -46,6 +48,7 @@
           </div>
           <div class="right-btns">
             <button class="icon-btn view-3d-btn active" id="btn-view-mode" title="切換 3D / 2D 視角">3D</button>
+            <button class="icon-btn theme-btn" id="btn-arena-theme" title="切換 3D 仙境主題">境</button>
             <button class="icon-btn" id="btn-codex" title="招式秘笈">典</button>
             <button class="icon-btn" id="btn-sound" title="音效開關">音</button>
             <button class="icon-btn" id="btn-tuning" title="手感微調">調</button>
@@ -277,9 +280,10 @@
             </div>
 
             <div class="codex-tabs" id="armory-tabs">
-              <button class="codex-tab active" data-armory-tab="brush">名筆流派（5）</button>
-              <button class="codex-tab" data-armory-tab="ink">奇墨催化（4）</button>
-              <button class="codex-tab" data-armory-tab="seal">玉印與刻字（3）</button>
+              <button class="codex-tab active" data-armory-tab="brush">名筆（5）</button>
+              <button class="codex-tab" data-armory-tab="ink">奇墨（4）</button>
+              <button class="codex-tab" data-armory-tab="seal">玉印（3）</button>
+              <button class="codex-tab" data-armory-tab="arena">仙境（4）</button>
             </div>
 
             <div class="armory-list" id="armory-list"></div>
@@ -480,7 +484,7 @@
 
             <div class="codex-panel hidden" data-panel="counter">
               <p class="codex-lead">
-                <strong>無需死背五行，全靠物理直覺對撞：</strong>
+                <strong>無需死背屬性表，全靠物理直覺對撞：</strong>
               </p>
               <div class="codex-list">
                 <div class="codex-row">
