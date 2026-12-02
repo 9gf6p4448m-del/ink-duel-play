@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#181411" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="墨勢對決" />
+    <link rel="icon" type="image/png" href="./icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+    <title>墨勢對決 Ink Duel — 書法物理即時鬥法</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;700;900&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-DVYwTeyg.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/engine-CoEN9cBN.js">
+    <link rel="modulepreload" crossorigin href="./assets/three-D1a51SqM.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D7H5VrvW.css">
+  <link rel="manifest" href="./manifest.webmanifest"></head>
+  <body>
+    <div id="app">
+      <div class="stage-shell">
+        <canvas id="arena-canvas-3d"></canvas>
+        <canvas id="arena-canvas"></canvas>
+
+        <!-- PWA New Version Update Banner -->
+        <div class="pwa-update-banner hidden" id="pwa-update-banner">
+          <span class="pwa-update-text" id="pwa-update-text">發現新版本！</span>
+          <button class="pwa-update-btn" id="btn-pwa-apply-update" type="button">立即更新</button>
+          <button class="pwa-update-dismiss" id="btn-pwa-dismiss" type="button" title="稍後">✕</button>
+        </div>
+
+        <!-- Minimal Top Utility Controls -->
+        <div class="top-controls" id="top-controls">
+          <div class="left-btns">
+            <button class="icon-btn" id="btn-menu" title="主選單">卷</button>
+            <div class="mode-badge" id="mode-badge">切磋</div>
+          </div>
+          <div class="right-btns">
+            <button class="icon-btn view-3d-btn active" id="btn-view-mode" title="切換 3D / 2D 視角">3D</button>
+            <button class="icon-btn" id="btn-codex" title="招式秘笈">典</button>
+            <button class="icon-btn" id="btn-sound" title="音效開關">音</button>
+            <button class="icon-btn" id="btn-tuning" title="手感微調">調</button>
+          </div>
+        </div>
+
+        <!-- Practice Mode Quick Controls -->
+        <div class="practice-bar hidden" id="practice-bar">
+          <button class="pill-btn" id="btn-spawn-feng">試飛劍（練流反彈）</button>
+          <button class="pill-btn" id="btn-spawn-awakened">試點睛招（練雙印反噬）</button>
+          <button class="pill-btn" id="btn-spawn-zhen">試重盾（練繞背／破盾）</button>
+          <button class="pill-btn active" id="btn-inf-ink">無限墨印：開</button>
+        </div>
+
+        <!-- Campaign Active Relics Strip -->
+        <div class="relic-strip hidden" id="relic-strip"></div>
+
+        <!-- Daily Puzzle Top Banner -->
+        <div class="tutorial-banner puzzle-banner hidden" id="puzzle-banner">
+          <div class="tut-top">
+            <span class="tut-step-pill puzzle-timer-pill" id="puzzle-timer-pill">12.0s</span>
+            <strong class="tut-title" id="puzzle-title">殘局一 · 墨極絕殺</strong>
+            <div class="tut-nav-btns">
+              <button class="tut-skip-btn" id="btn-puzzle-prev" title="上一題">‹</button>
+              <button class="tut-skip-btn" id="btn-puzzle-retry" title="重試本題">重試</button>
+              <button class="tut-skip-btn" id="btn-puzzle-next" title="下一題">›</button>
+            </div>
+          </div>
+          <p class="tut-instruction" id="puzzle-subtitle"></p>
+          <p class="tut-tip" id="puzzle-hint"></p>
+        </div>
+
+        <!-- Live PvP Top Match Banner -->
+        <div class="pvp-live-bar hidden" id="pvp-live-bar">
+          <span class="pvp-live-pill" id="pvp-live-room">房碼 ----</span>
+          <span class="pvp-live-opp" id="pvp-live-opp">對手：準備中</span>
+          <span class="pvp-live-ping" id="pvp-live-ping">--ms</span>
+        </div>
+
+        <!-- Deterministic Replay Controls Bar -->
+        <div class="replay-live-bar hidden" id="replay-live-bar">
+          <div class="replay-live-top">
+            <strong id="replay-live-title">對局重播</strong>
+            <span id="replay-live-time">0.0s / 0.0s</span>
+          </div>
+          <div class="replay-progress-track">
+            <div class="replay-progress-fill" id="replay-progress-fill"></div>
+          </div>
+          <div class="replay-controls-row">
+            <button class="pill-btn active" id="btn-rep-playpause" type="button">⏸ 暫停</button>
+            <button class="pill-btn" id="btn-rep-speed" type="button">1×</button>
+            <button class="pill-btn" id="btn-rep-flip" type="button">切換視角</button>
+            <button class="pill-btn" id="btn-rep-restart" type="button">重頭播</button>
+            <button class="pill-btn" id="btn-rep-copy" type="button">複製碼</button>
+            <button class="pill-btn" id="btn-rep-exit" type="button">退出</button>
+          </div>
+        </div>
+
+        <!-- Interactive Step-by-Step Tutorial Banner -->
+        <div class="tutorial-banner hidden" id="tutorial-banner">
+          <div class="tut-top">
+            <span class="tut-step-pill" id="tut-step-pill">教學 1 / 11</span>
+            <strong class="tut-title" id="tut-title">第一式 · 戰場與直劃【鋒】</strong>
+            <div class="tut-nav-btns">
+              <button class="tut-skip-btn" id="btn-tut-prev" title="上一課">‹</button>
+              <button class="tut-skip-btn" id="btn-tut-skip">跳過 ›</button>
+            </div>
+          </div>
+          <p class="tut-instruction" id="tut-instruction"></p>
+          <p class="tut-tip" id="tut-tip"></p>
+          <div class="tut-confirm-row hidden" id="tut-confirm-row">
+            <button class="tut-replay-btn" id="btn-tut-replay">再試一次</button>
+            <button class="tut-next-btn" id="btn-tut-next">我懂了，下一式 →</button>
+          </div>
+        </div>
+
+        <!-- Subtle Bottom Hint Strip -->
+        <div class="gesture-legend" id="gesture-legend">
+          <span><b>直</b>鋒</span>
+          <span><b>彎</b>流</span>
+          <span><b>折</b>潑</span>
+          <span><b>頓</b>鎮</span>
+          <span class="seal-tag"><b>點</b>朱砂印</span>
+        </div>
+
+        <!-- Main Title Overlay -->
+        <div class="overlay" id="menu-overlay">
+          <div class="scroll-card">
+            <div class="seal-emblem">墨</div>
+            <h1 class="game-title">墨勢對決</h1>
+            <div class="menu-sub-row">
+              <p class="game-subtitle">INK DUEL · 書法物理即時鬥法</p>
+              <span class="rank-pill" id="menu-rank-pill">墨客 一階 · 1000</span>
+            </div>
+
+            <div class="stroke-guide">
+              <div class="guide-item">
+                <span class="badge feng">鋒</span>
+                <div>
+                  <strong>直劃疾劈</strong>
+                  <small>穿刺劍氣 · 橫斬破招</small>
+                </div>
+              </div>
+              <div class="guide-item">
+                <span class="badge liu">流</span>
+                <div>
+                  <strong>單彎圓弧</strong>
+                  <small>繞背側襲 · 導流反彈鋒</small>
+                </div>
+              </div>
+              <div class="guide-item">
+                <span class="badge po">潑</span>
+                <div>
+                  <strong>閃電 Z 折 / 銳 V</strong>
+                  <small>折點爆裂 · 震碎水流幕</small>
+                </div>
+              </div>
+              <div class="guide-item">
+                <span class="badge zhen">鎮</span>
+                <div>
+                  <strong>頓筆 0.2s 再拖</strong>
+                  <small>重墨壁障 · 硬扛鋒與潑</small>
+                </div>
+              </div>
+              <div class="guide-item full">
+                <span class="badge seal">印</span>
+                <div>
+                  <strong>單點墨跡 · 朱砂落印</strong>
+                  <small>點己招「點睛質變／移山推盾」 · 點敵招「封鎮／雙印反噬」 · 點殘墨「喚墨化兵」</small>
+                </div>
+              </div>
+            </div>
+
+            <div class="rhythm-note">
+              連用同勢變<strong>枯墨</strong>衰減；輪換筆勢觸發<strong>行雲韻律</strong>加速充印，達成<strong>四韻圓滿</strong>即解鎖 1 次<strong>雙筆合體絕技</strong>！
+            </div>
+
+            <div class="mode-buttons">
+              <button class="mode-btn campaign" data-mode="campaign">
+                <span class="mode-name">墨卷江湖 · 問道五連戰（Roguelike）</span>
+                <span class="mode-desc">連戰 5 位流派宗師 · 三選一心法構築 ＋ 墨劫登頂挑戰！</span>
+              </button>
+              <div class="mode-row-2">
+                <button class="mode-btn pvp-btn" id="btn-open-pvp" type="button">
+                  <span class="mode-name">即時對戰 · 1v1 線上</span>
+                  <span class="mode-desc" id="menu-pvp-badge">房碼邀戰 · 天梯配對</span>
+                </button>
+                <button class="mode-btn armory-btn" id="btn-open-armory" type="button">
+                  <span class="mode-name">文房整備 · 流派公式</span>
+                  <span class="mode-desc" id="menu-loadout-badge">中和正統筆 · 刻字「印」</span>
+                </button>
+              </div>
+              <div class="mode-row-2">
+                <button class="mode-btn puzzle-btn" data-mode="puzzle">
+                  <span class="mode-name">每日殘局 · 極限破陣</span>
+                  <span class="mode-desc" id="menu-puzzle-badge">15 秒一擊逆轉（5 題）</span>
+                </button>
+                <button class="mode-btn replay-btn" id="btn-open-replays" type="button">
+                  <span class="mode-name">藏經閣 · 觀戰重播</span>
+                  <span class="mode-desc" id="menu-replay-badge">自動錄影 · 錄影碼分享</span>
+                </button>
+              </div>
+              <button class="mode-btn tutorial" data-mode="tutorial">
+                <span class="mode-name">新手教學 · 十一式透徹全解（推薦初玩）</span>
+                <span class="mode-desc">親手演練上攻橫守、四勢點睛、殘墨越界、枯墨四韻與「合韻」雙筆合體</span>
+              </button>
+              <div class="mode-row-3">
+                <button class="mode-btn primary compact" data-mode="casual">
+                  <span class="mode-name">切磋</span>
+                  <span class="mode-desc">一般宗師</span>
+                </button>
+                <button class="mode-btn accent compact" data-mode="master">
+                  <span class="mode-name">問道</span>
+                  <span class="mode-desc">進階宗師</span>
+                </button>
+                <button class="mode-btn secondary compact" data-mode="practice">
+                  <span class="mode-name">練功房</span>
+                  <span class="mode-desc">自由靶場</span>
+                </button>
+              </div>
+            </div>
+            <div class="build-row">
+              <span class="build-stamp" id="menu-build-id"></span>
+              <button class="build-check-btn" id="btn-check-update" type="button">檢查更新</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campaign Stage Intro & Relic Draft Overlay -->
+        <div class="overlay hidden" id="campaign-overlay">
+          <div class="scroll-card campaign-card">
+            <div class="stage-ribbon" id="camp-stage-ribbon"></div>
+            <div class="camp-header-row">
+              <div class="camp-boss-badge" id="camp-boss-badge">劍</div>
+              <div class="camp-header-text">
+                <div class="camp-stage-label" id="camp-stage-label">第一關 · 問道五連戰</div>
+                <h2 class="camp-title" id="camp-title">疾風劍徒 · 孤影</h2>
+              </div>
+            </div>
+            <p class="camp-quote" id="camp-quote"></p>
+            <p class="camp-tip" id="camp-tip"></p>
+            <div class="camp-status-bar" id="camp-status-bar"></div>
+            <div class="ascension-bar hidden" id="camp-ascension-bar">
+              <button class="tut-skip-btn" id="btn-asc-prev" type="button">‹</button>
+              <div class="asc-text">
+                <strong id="asc-label">標準問道（墨劫 0）</strong>
+                <small id="asc-desc"></small>
+              </div>
+              <button class="tut-skip-btn" id="btn-asc-next" type="button">›</button>
+            </div>
+            <div class="camp-owned-relics" id="camp-owned-relics"></div>
+            <div class="relic-choices hidden" id="camp-relic-choices"></div>
+            <div class="result-actions" id="camp-actions">
+              <button class="mode-btn campaign" id="btn-camp-fight">提筆迎戰！</button>
+              <button class="mode-btn secondary" id="btn-camp-back">返回畫卷</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Armory / Loadout & Mastery Unlocks Overlay -->
+        <div class="overlay hidden" id="armory-overlay">
+          <div class="scroll-card codex-card armory-card">
+            <div class="codex-header">
+              <div class="codex-title-wrap">
+                <span class="badge zhen">房</span>
+                <h2>文房整備 · 獨門公式構築</h2>
+              </div>
+              <button class="close-btn" id="btn-close-armory">✕</button>
+            </div>
+
+            <div class="codex-tabs" id="armory-tabs">
+              <button class="codex-tab active" data-armory-tab="brush">名筆流派（5）</button>
+              <button class="codex-tab" data-armory-tab="ink">奇墨催化（4）</button>
+              <button class="codex-tab" data-armory-tab="seal">玉印與刻字（3）</button>
+            </div>
+
+            <div class="armory-list" id="armory-list"></div>
+
+            <div class="seal-carve-box hidden" id="seal-carve-box">
+              <div class="seal-carve-preview" id="seal-carve-preview">印</div>
+              <div class="seal-carve-controls">
+                <label for="input-custom-seal"><strong>自訂朱砂印刻字（1～2 字）</strong></label>
+                <input
+                  id="input-custom-seal"
+                  type="text"
+                  maxlength="2"
+                  placeholder="例：墨、羽、狂"
+                  autocomplete="off"
+                />
+                <small>刻字將烙印在左側朱砂印章與勝利落款上！</small>
+              </div>
+            </div>
+
+            <div class="armory-footer">
+              <div class="armory-summary" id="armory-summary"></div>
+              <div class="armory-footer-btns">
+                <button class="pill-btn" id="btn-dev-unlock" type="button">測試：全解鎖流派</button>
+                <button class="mode-btn primary compact-ok" id="btn-armory-done" type="button">整備完成</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Online 1v1 PvP Lobby Overlay -->
+        <div class="overlay hidden" id="pvp-overlay">
+          <div class="scroll-card codex-card pvp-card">
+            <div class="codex-header">
+              <div class="codex-title-wrap">
+                <span class="badge seal">戰</span>
+                <h2>即時 1v1 線上對戰 · 雅室與天梯</h2>
+              </div>
+              <button class="close-btn" id="btn-close-pvp">✕</button>
+            </div>
+
+            <div class="pvp-profile-box">
+              <div class="pvp-rank-emblem" id="pvp-rank-emblem">毫</div>
+              <div class="pvp-profile-info">
+                <div class="pvp-name-row">
+                  <label for="input-pvp-name">墨號</label>
+                  <input id="input-pvp-name" type="text" maxlength="10" placeholder="無名墨客" autocomplete="off" />
+                </div>
+                <div class="pvp-rank-summary" id="pvp-rank-summary">墨客 一階 · 1000 墨分 · 0 勝 0 敗</div>
+                <div class="pvp-loadout-line" id="pvp-loadout-line">公式：中和正統筆</div>
+              </div>
+            </div>
+
+            <div class="pvp-status-banner" id="pvp-status-banner">
+              <span id="pvp-status-text">就緒：可開房邀戰或直接天梯配對（自動帶入文房流派公式）</span>
+              <div class="pvp-room-share hidden" id="pvp-room-share">
+                <strong class="pvp-code-display" id="pvp-code-display">----</strong>
+                <button class="pill-btn active" id="btn-copy-room-code" type="button">複製房碼</button>
+                <button class="pill-btn" id="btn-cancel-wait" type="button">取消等待</button>
+              </div>
+            </div>
+
+            <div class="pvp-actions-grid">
+              <button class="mode-btn pvp-btn" id="btn-pvp-quick" type="button">
+                <span class="mode-name">天梯快速配對</span>
+                <span class="mode-desc">自動匹配線上對手 · 勝敗計入書聖天梯墨分</span>
+              </button>
+              <button class="mode-btn primary" id="btn-pvp-create" type="button">
+                <span class="mode-name">開闢雅室 · 產生 4 碼房號</span>
+                <span class="mode-desc">傳給好友或另開分頁／手機輸入房碼即可開打</span>
+              </button>
+              <div class="pvp-join-row">
+                <input
+                  id="input-pvp-room"
+                  type="text"
+                  maxlength="6"
+                  placeholder="輸入 4 碼房號（如 K7M2）"
+                  autocomplete="off"
+                />
+                <button class="mode-btn accent compact-ok" id="btn-pvp-join" type="button">加入切磋</button>
+              </div>
+            </div>
+
+            <details class="pvp-advanced">
+              <summary>進階設定 · 自訂 WebSocket 中繼位址（預設本機／同區網免設定）</summary>
+              <div class="pvp-ws-row">
+                <input id="input-pvp-ws-url" type="text" placeholder="預設自動連線 /ws/pvp" />
+                <button class="pill-btn" id="btn-save-ws-url" type="button">儲存</button>
+              </div>
+            </details>
+
+            <p class="pvp-tip">
+              支援 <b>0.35 秒凝墨同步</b>與<b>雙向鏡像視角</b>：雙方都在自己畫面底部向上揮毫，無縫相容 5 大名筆公式與 3D 實景！
+            </p>
+          </div>
+        </div>
+
+        <!-- Replay Gallery & Code Importer Overlay -->
+        <div class="overlay hidden" id="replay-overlay">
+          <div class="scroll-card codex-card replay-card">
+            <div class="codex-header">
+              <div class="codex-title-wrap">
+                <span class="badge liu">卷</span>
+                <h2>藏經閣 · 決定論觀戰重播</h2>
+              </div>
+              <button class="close-btn" id="btn-close-replays">✕</button>
+            </div>
+
+            <div class="replay-import-row">
+              <input
+                id="input-replay-code"
+                type="text"
+                placeholder="貼上好友的對局錄影碼（INKR1:...）立即觀戰"
+                autocomplete="off"
+              />
+              <button class="mode-btn primary compact-ok" id="btn-import-replay" type="button">匯入播放</button>
+            </div>
+
+            <div class="replay-list" id="replay-list"></div>
+          </div>
+        </div>
+
+        <!-- Victory / Defeat Overlay -->
+        <div class="overlay hidden" id="result-overlay">
+          <div class="scroll-card result-card">
+            <div class="result-stamp" id="result-stamp">勝</div>
+            <h2 class="result-title" id="result-title">大獲全勝</h2>
+            <p class="result-subtitle" id="result-subtitle">筆走龍蛇，勢如破竹</p>
+            <div class="unlock-toast hidden" id="result-unlock-toast"></div>
+            <div class="rank-toast hidden" id="result-rank-toast"></div>
+            <div class="result-stats" id="result-stats"></div>
+            <div class="result-actions">
+              <button class="mode-btn primary" id="btn-rematch">再戰一局</button>
+              <div class="mode-row-2">
+                <button class="mode-btn replay-btn" id="btn-watch-last-replay" type="button">重播本局</button>
+                <button class="mode-btn armory-btn" id="btn-share-result" type="button">複製戰報分享卡</button>
+              </div>
+              <button class="mode-btn secondary" id="btn-back-menu">返回畫卷</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complete Combat Codex Overlay (典) -->
+        <div class="overlay hidden" id="codex-overlay">
+          <div class="scroll-card codex-card">
+            <div class="codex-header">
+              <div class="codex-title-wrap">
+                <span class="badge seal">典</span>
+                <h2>墨勢招式全秘笈</h2>
+              </div>
+              <button class="close-btn" id="btn-close-codex">✕</button>
+            </div>
+
+            <div class="codex-tabs" id="codex-tabs">
+              <button class="codex-tab active" data-tab="stance">上攻橫守</button>
+              <button class="codex-tab" data-tab="counter">物理互剋</button>
+              <button class="codex-tab" data-tab="seal">朱砂七變</button>
+              <button class="codex-tab" data-tab="fusion">雙筆合體</button>
+              <button class="codex-tab" data-tab="rhythm">墨氣韻律</button>
+            </div>
+
+            <div class="codex-panel" data-panel="stance">
+              <p class="codex-lead">
+                <strong>核心統一法則：</strong>
+                <b>往上推（朝敵方）＝ 自己飛出進攻</b>（前端亮箭芒）；
+                <b>橫著畫（在身前）＝ 留在原地防陣</b>（兩端有定錨／碑角）。
+              </p>
+              <div class="codex-list">
+                <div class="codex-row">
+                  <span class="badge feng">鋒</span>
+                  <div>
+                    <strong>直劃（銀白飛白）</strong>
+                    <p><b>上劃：</b>高速穿刺飛劍，直打敵陣。<br /><b>橫劃：</b>0.12 秒拔刀一閃（短時窗 0.42s），1.8 倍專清散射暗器與快劍；切不動【鎮】重石、砍【潑】會提前引爆！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge liu">流</span>
+                  <div>
+                    <strong>單向平滑彎弧（石青水韻）</strong>
+                    <p><b>上甩大弧：</b>繞背弧月刃，自動彎曲繞過正面重盾。<br /><b>橫畫彎弧：</b>駐場太極導流幕（3.4秒），專彈飛劍。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">潑</span>
+                  <div>
+                    <strong>閃電 Z 折 / 銳角 V（赭橘焦墨）</strong>
+                    <p><b>上折：</b>連環爆墨彈，保留完整折形推進並於碰撞引爆。<br /><b>橫折：</b>原地爆衝清場陣，凝墨完立即炸散近身招式。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge zhen">鎮</span>
+                  <div>
+                    <strong>先按住 0.23 秒蓄金環再拖（古銅濃墨）</strong>
+                    <p><b>橫拖／原地頓：</b>厚重墨壁盾（4.8秒），硬扛鋒與潑。<br /><b>上長推：</b>慢速高耐久碾壓巨石，一路壓進敵陣。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="codex-panel hidden" data-panel="counter">
+              <p class="codex-lead">
+                <strong>無需死背五行，全靠物理直覺對撞：</strong>
+              </p>
+              <div class="codex-list">
+                <div class="codex-row">
+                  <span class="badge liu">卸</span>
+                  <div>
+                    <strong>【流】克【鋒】— 以柔克剛</strong>
+                    <p>筆直衝來的【鋒】撞上彎曲的【流】，會依切線角度滑偏，角度夠妙直接<b>反彈回殺對手</b>！用自己的【流】幕也能幫自己飛劍半空拐彎。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">破</span>
+                  <div>
+                    <strong>【潑】克【流】— 爆裂震柔（2.2 倍傷害）</strong>
+                    <p>【潑】的焦墨爆裂波對柔軟的【流】造成 2.2 倍震散傷害，瞬間炸碎對手的導流幕。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge zhen">扛</span>
+                  <div>
+                    <strong>【鎮】扛【潑】與【鋒】— 厚壁抗爆</strong>
+                    <p>厚重的【鎮】吸收 35% 潑墨爆傷與 20% 普通鋒傷；但笨重怕被<b>大弧【流】繞背</b>或<b>點睛【鋒】破甲（1.8 倍）</b>。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge seal">心</span>
+                  <div>
+                    <strong>心眼暴擊（1.22 倍）＆ 殘墨越界</strong>
+                    <p>擊中本陣正中央「數字心眼」觸發 <b>1.22 倍破心暴擊</b>。對撞會留下 6 秒淡黑<b>【殘墨】</b>，可直接踩著己方／中立殘墨<b>越過中線起筆</b>！</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="codex-panel hidden" data-panel="seal">
+              <p class="codex-lead">
+                <strong>左側紅格滿 1 顆「印」時，直接單點（Tap）目標觸發（空點宣紙不浪費印氣）：</strong>
+              </p>
+              <div class="codex-list">
+                <div class="codex-row">
+                  <span class="badge feng">睛</span>
+                  <div>
+                    <strong>點己方【鋒】→ 一劍化三</strong>
+                    <p>瞬間分裂為三道扇形穿刺飛劍，且對【鎮】盾具備 1.8 倍破甲威力。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge liu">睛</span>
+                  <div>
+                    <strong>點己方【流】→ 急彎追蹤浪</strong>
+                    <p>不論原本是飛彈還是原地導流幕，立刻加速化為追蹤水浪直撲敵心眼。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">睛</span>
+                  <div>
+                    <strong>點己方【潑】→ 爆墨連環</strong>
+                    <p>原地立刻炸出超大焦墨震波，補滿壽命向前衝刺並往兩側濺射 2 顆爆裂火星彈。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge zhen">睛</span>
+                  <div>
+                    <strong>點己方【鎮】→ 移山鎮壓</strong>
+                    <p>將面前靜止的厚重墨盾瞬間往前高速推飛，變成重岩巨鎚狠砸對手！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge seal">封</span>
+                  <div>
+                    <strong>點敵方普通招 → 封鎮 ／ 點敵方點睛招 → 雙印反噬！</strong>
+                    <p>點未強化的敵招＝緩速 1.25 秒並削弱 40%；<b>點已帶「睛」紅印的敵招＝觸發頓幀【雙印反噬】，奪取並加倍轟回對手臉上！</b></p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge seal">喚</span>
+                  <div>
+                    <strong>點地上【殘墨】→ 喚墨化兵</strong>
+                    <p>瞬間將對撞留下的淡黑殘墨漬喚醒成 3 發高速暗墨飛鏢偷襲對手。</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="codex-panel hidden" data-panel="fusion">
+              <p class="codex-lead">
+                <strong>方案 C · 四韻解鎖「合韻」雙筆合體：</strong>
+                完成一次<b>四韻圓滿</b>（鋒、流、潑、鎮各出一招）即獲得 <b>1 次「合韻」資格</b>（左側金色「合」徽與腳下金環亮起，上限 1 次、保留至施放；練功房開無限墨印不限次）。
+                持有合韻時，任兩道不同我方筆勢交叉（含凝墨中）即消耗 1 次引爆絕技；無合韻時交叉不誤觸拆盾！敵方可用朱砂印「封鎮」緩速削弱合體技。
+              </p>
+              <div class="codex-list">
+                <div class="codex-row">
+                  <span class="badge zhen">散</span>
+                  <div>
+                    <strong>【鋒】＋【鎮】→ 碎岩散鋒</strong>
+                    <p>一劍劈碎己方石盾，瞬間炸出 <b>5 道扇形金邊岩劍</b>覆蓋全場施壓！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">熔</span>
+                  <div>
+                    <strong>【潑】＋【鎮】→ 熔岩鎮嶽</strong>
+                    <p>將己方石盾燒成熾熱熔岩巨碑<b>離地自動前衝</b>，撞擊敵招或敵陣時觸發大爆炸！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge liu">壁</span>
+                  <div>
+                    <strong>【流】＋【鎮】→ 玄水重壁</strong>
+                    <p>琉璃神盾（5.5 秒、耐久 <b>44+</b>），可<b>反彈敵方【鋒】</b>；但因蘊含水韻，會受敵方【潑】<b>1.35 倍震盪</b>傷害！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge feng">龍</span>
+                  <div>
+                    <strong>【鋒】＋【流】→ 游龍水劍</strong>
+                    <p>化作擺尾游動的<b>立體水墨青龍</b>，先往側翼大弧甩出再迴彎鎖定敵心眼，輕鬆<b>繞開正面重盾</b>且不怕敵方【流】幕反彈！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">渦</span>
+                  <div>
+                    <strong>【流】＋【潑】→ 沸墨漩渦</strong>
+                    <p>召喚立體旋轉水火龍捲柱推進，沿途<b>每 0.48 秒引爆一次範圍焦墨震波</b>，專清前線陣地！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">烈</span>
+                  <div>
+                    <strong>【鋒】＋【潑】→ 烈鋒爆斬</strong>
+                    <p>展開雙弧火翼的<b>正面破陣烈焰巨斬</b>！筆直高速暴衝、<b>無視【流】幕反彈並直接 2.2 倍炸碎水流</b>，命中引爆超大震波！</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="codex-panel hidden" data-panel="rhythm">
+              <p class="codex-lead">
+                <strong>右側為墨條（最多蓄 3 筆），左側為「韻」輪與 2 顆朱砂印：</strong>
+              </p>
+              <div class="codex-list">
+                <div class="codex-row">
+                  <span class="badge feng">凝</span>
+                  <div>
+                    <strong>0.35 秒凝墨前搖</strong>
+                    <p>每筆畫完會先在宣紙上暈染凝形 0.35 秒再起飛／生效，讓雙方都能肉眼見招拆招（點印可瞬間提前激發）。</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge po">枯</span>
+                  <div>
+                    <strong>枯墨衰減（防無腦刷同招）</strong>
+                    <p>連續畫同一筆勢會變乾灰：第 2 筆威力 <b>70%</b>（耗墨 +20%），第 3 筆起剩 <b>45%</b>（耗墨 +35%）。換畫任一別勢立刻恢復濃墨！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge liu">韻</span>
+                  <div>
+                    <strong>行雲韻律（變招狂充印！）</strong>
+                    <p>只要切換成與上一筆不同的筆勢，立刻響起古箏清音並<b>額外獲得 +25% 朱砂印氣</b>！</p>
+                  </div>
+                </div>
+                <div class="codex-row">
+                  <span class="badge zhen">圓</span>
+                  <div>
+                    <strong>四韻圓滿（終極合韻大招解鎖！）</strong>
+                    <p>左側「鋒、流、潑、鎮」4 顆韻燈全亮滿時觸發<b>四韻圓滿</b>：白賺 <b>+50% 印氣</b>、第 4 筆享 +20% 威力與 +15% 加速，並點亮金色「<b>合</b>」印章獲得 <b>1 次雙筆交叉合體資格</b>！</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="codex-footer">
+              <button class="mode-btn primary" id="btn-codex-resume">看懂了，繼續對局</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Tuning Drawer -->
+        <div class="tuning-drawer hidden" id="tuning-drawer">
+          <div class="tuning-header">
+            <h3>手感與物理調校</h3>
+            <button class="close-btn" id="btn-close-tuning">✕</button>
+          </div>
+          <div class="tuning-body" id="tuning-body"></div>
+          <div class="tuning-footer">
+            <button class="pill-btn" id="btn-reset-tuning">恢復預設參數</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
